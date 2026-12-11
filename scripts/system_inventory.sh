@@ -103,6 +103,23 @@ get_network_info() {
 }
 
 # ------------------------------------------
+# Default Route Information
+# ------------------------------------------
+
+get_default_route() {
+
+    local route
+
+    route="$(ip route show default | awk '
+        NR == 1 {
+            print "via " $3 " dev " $5
+        }
+    ')"
+
+    printf '%s\n' "${route:-Not configured}"
+}
+
+# ------------------------------------------
 # Main
 # ------------------------------------------
 
@@ -147,6 +164,9 @@ main() {
     echo
     echo "Network Interfaces:"
     get_network_info
+
+    echo
+    printf "%-22s %s\n" "Default Route:" "$(get_default_route)"
 
     echo
     echo "=========================================="

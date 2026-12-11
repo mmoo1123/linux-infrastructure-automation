@@ -55,3 +55,12 @@ setup() {
 
     [[ "$output" == *"Root Disk:"* ]]
 }
+
+@test "inventory displays default route information" {
+
+    run "$SCRIPT"
+
+    [ "$status" -eq 0 ]
+
+    [[ "$output" == *"Default Route:"* ]]
+}
