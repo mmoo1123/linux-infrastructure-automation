@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SSH private keys and credentials
+*.pem
+*.key
+id_rsa
+id_ed25519
+secrets/
+
+# Ansible
+.ansible/
+*.retry
+.vault_pass
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store
