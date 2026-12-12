@@ -230,10 +230,12 @@ check_sudoers() {
     local nopasswd_rules
 
     nopasswd_rules="$(
-        grep -RhsE \
-            '^[[:space:]]*[^#].*NOPASSWD' \
-            /etc/sudoers /etc/sudoers.d 2>/dev/null |
-            awk 'END {print NR}'
+        {
+            grep -RhsE \
+                '^[[:space:]]*[^#].*NOPASSWD' \
+                /etc/sudoers /etc/sudoers.d 2>/dev/null || true
+        } |
+            awk 'END { print NR+0 }'
     )"
 
     nopasswd_rules="${nopasswd_rules:-0}"
