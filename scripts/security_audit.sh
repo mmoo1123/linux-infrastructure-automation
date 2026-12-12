@@ -68,23 +68,24 @@ check_ssh_setting() {
     fi
 }
 
+
 check_ssh_configuration() {
     local config
     local root_login
     local max_auth_tries
 
+    echo
+    echo "[SSH CONFIGURATION]"
+
     if ! command -v sshd >/dev/null 2>&1; then
         report INFO "OpenSSH server configuration cannot be inspected: sshd not installed"
-        return
+        return 0
     fi
 
     if ! config="$(sshd -T 2>/dev/null)"; then
         report WARN "Unable to evaluate effective SSH configuration"
-        return
+        return 0
     fi
-
-    echo
-    echo "[SSH CONFIGURATION]"
 
     root_login="$(awk '$1 == "permitrootlogin" {print $2; exit}' <<< "$config")"
 
@@ -116,35 +117,6 @@ check_ssh_configuration() {
         report PASS "SSH MaxAuthTries: ${max_auth_tries}"
     else
         report WARN "SSH MaxAuthTries: ${max_auth_tries:-unknown} (recommended maximum: 4)"
-    fi
-}
-
-# ------------------------------------------
-# SSH Service Audit
-# ------------------------------------------
-
-check_ssh_service() {
-
-    echo
-    echo "[SSH SERVICE]"
-
-    if command -v systemctl >/dev/null 2>&1 &&
-       systemctl is-active --quiet ssh 2>/dev/null; then
-
-        report PASS "SSH service is active"
-
-    elif command -v systemctl >/dev/null 2>&1 &&
-         systemctl is-active --quiet sshd 2>/dev/null; then
-
-        report PASS "SSHD service is active"
-
-    elif command -v pgrep >/dev/null 2>&1 &&
-         pgrep -x sshd >/dev/null 2>&1; then
-
-        report PASS "SSHD process is running"
-
-    else
-        report INFO "SSH service status could not be confirmed"
     fi
 }
 
